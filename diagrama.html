@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plataforma Artêmis — Mapa do Fluxo</title>
+<style>
+  :root {
+    --bg: #eee8dc;
+    --surface: #fdfbf7;
+    --ink: #1f242b;
+    --ink-2: #4b5563;
+    --muted: #646c75;
+    --navy: #273848;
+    --on-navy: #fdfbf7;
+    --line: #d8ceba;
+    --line-soft: #e7dfd0;
+
+    --emp: #2e6f95; --emp-soft: #edf4f8;
+    --plt: #52606d; --plt-soft: #f1f3f5;
+    --ges: #a46313; --ges-soft: #fbf3e4;
+    --per: #266d4b; --per-soft: #ebf5ef;
+    --ret: #b2433a; --ret-soft: #fdf1f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1e1f22; --surface: #282a2e; --ink: #f2efe9; --ink-2: #c9c5bc;
+      --muted: #989ea6; --navy: #b8cde0; --on-navy: #1b222a; --line: #3e4045; --line-soft: #33353a;
+      --emp: #63a4c9; --emp-soft: #1f2d36;
+      --plt: #94a3b8; --plt-soft: #26292e;
+      --ges: #dfa048; --ges-soft: #332a1d;
+      --per: #53b382; --per-soft: #1d2f25;
+      --ret: #e07167; --ret-soft: #362220;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1e1f22; --surface: #282a2e; --ink: #f2efe9; --ink-2: #c9c5bc;
+    --muted: #989ea6; --navy: #b8cde0; --on-navy: #1b222a; --line: #3e4045; --line-soft: #33353a;
+    --emp: #63a4c9; --emp-soft: #1f2d36;
+    --plt: #94a3b8; --plt-soft: #26292e;
+    --ges: #dfa048; --ges-soft: #332a1d;
+    --per: #53b382; --per-soft: #1d2f25;
+    --ret: #e07167; --ret-soft: #362220;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+  }
+
+  /* Cabeçalho editorial */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    max-width: 62ch;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    background: var(--navy);
+    color: var(--on-navy);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 9px 16px;
+    border-radius: 7px;
+  }
+  .btn-ghost:hover, .btn-primary:hover { opacity: .9; }
+
+  /* Legenda */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .swatch.ret {
+    width: 14px;
+    height: 0;
+    border-top: 2px dashed var(--ret);
+    border-radius: 0;
+  }
+
+  /* Palco do diagrama */
+  .blueprint {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+  }
+  .tracks {
+    position: relative;
+    display: grid;
+    grid-template-columns: 165px minmax(0, 560px) 195px;
+    justify-content: center;
+    gap: 0 24px;
+    z-index: 2;
+  }
+  .spine {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+
+  /* Camada SVG de setas (calculada sobre os cards reais) */
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+  .wire-label {
+    position: absolute;
+    z-index: 3;
+    background: var(--surface);
+    border: 1px solid var(--ret);
+    color: var(--ret);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Cartões das etapas */
+  .step {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: 9px;
+    padding: 15px 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 18px;
+    align-items: center;
+  }
+  .step.emp { border-left-color: var(--emp); }
+  .step.plt { border-left-color: var(--plt); }
+  .step.ges { border-left-color: var(--ges); }
+  .step.per { border-left-color: var(--per); }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+  .num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    flex: none;
+  }
+  .emp .num { background: var(--emp); }
+  .plt .num { background: var(--plt); }
+  .ges .num { background: var(--ges); }
+  .per .num { background: var(--per); }
+
+  .role {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  .emp .role { background: var(--emp-soft); color: var(--emp); }
+  .plt .role { background: var(--plt-soft); color: var(--plt); }
+  .ges .role { background: var(--ges-soft); color: var(--ges); }
+  .per .role { background: var(--per-soft); color: var(--per); }
+
+  .step h2 {
+    margin: 0 0 3px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .step p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .step-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-end;
+  }
+  .step-links a {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--navy);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .step-links a:hover {
+    background: var(--navy);
+    color: var(--on-navy);
+    border-color: var(--navy);
+  }
+  .step-links .pdf-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    padding: 4px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* Camadas de apoio */
+  .support {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .panel h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .panel ul {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    display: grid;
+    gap: 6px;
+  }
+  .panel a {
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media screen and (max-width: 920px) {
+    .blueprint { padding: 20px 16px; }
+    .tracks { grid-template-columns: 1fr; }
+    .spine { grid-column: 1; gap: 22px; }
+    svg.wires, .wire-label { display: none; }
+    .step { grid-template-columns: 1fr; }
+    .step-links { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    .support { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: 285mm 420mm; margin: 10mm; }
+    body { background: #fff; color: #1f242b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { max-width: 1040px; padding: 4px 0 0; }
+    .actions { display: none; }
+    .blueprint { padding: 28px 20px; margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Plataforma Artêmis — Mapa do fluxo</h1>
+      <p class="subtitle">Caminho completo de um pedido de laudo (atualizado em 26/11/2026). Clique nos botões à direita de cada etapa para abrir a tela correspondente.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-ghost" id="btnTema">Tema claro/escuro</button>
+      <a class="btn-primary" href="index.html">Abrir catálogo de telas</a>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span><strong>Quem faz:</strong></span>
+    <span class="legend-item"><span class="swatch" style="background:var(--emp)"></span>Empresa (escritório)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--plt)"></span>Plataforma + Gestão</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--ges)"></span>Gestão (Artêmis)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--per)"></span>Perito (médico)</span>
+    <span class="legend-item"><span class="swatch ret"></span>Volta no fluxo (exceção)</span>
+  </div>
+
+  <main class="blueprint" id="blueprint">
+    <svg class="wires" id="wires" aria-hidden="true">
+      <defs>
+        <marker id="arrow-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--muted)"/>
+        </marker>
+        <marker id="arrow-ret" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--ret)"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <div class="tracks">
+      <div class="spine">
+        <article class="step emp" id="s1">
+          <div>
+            <div class="step-head"><span class="num">1</span><span class="role">Empresa</span></div>
+            <h2>Envia o pedido</h2>
+            <p>O escritório envia os PDFs do processo, escolhe o tipo de laudo e informa o periciado. Pedido repetido é recusado.</p>
+          </div>
+          <div class="step-links">
+            <a href="index.html#t06">Meus pedidos</a>
+            <a href="index.html#t07">Novo pedido</a>
+          </div>
+        </article>
+
+        <article class="step plt" id="s2">
+          <div>
+            <div class="step-head"><span class="num">2</span><span class="role">Plataforma + Gestão</span></div>
+            <h2>Conferência e rascunho</h2>
+            <p>A plataforma lê e confere se os documentos bastam e são da mesma pessoa. Na dúvida, a Gestão decide. Aprovado: gera o rascunho.</p>
+          </div>
+          <div class="step-links">
+            <a href="index.html#t11">Em conferência</a>
+            <a href="index.html#t12">Pendência</a>
+          </div>
+        </article>
+
+        <article class="step ges" id="s3">
+          <div>
+            <div class="step-head"><span class="num">3</span><span class="role">Gestão</span></div>
+            <h2>Distribuição em levas</h2>
+            <p>Caso a caso ou em levas (até 200). A plataforma divide por igual entre os peritos, respeitando bloqueios por empresa.</p>
+          </div>
+          <div class="step-links">
+            <span class="pdf-note">Área da Gestão (PDF)</span>
+          </div>
+        </article>
+
+        <article class="step per" id="s4">
+          <div>
+            <div class="step-head"><span class="num">4</span><span class="role">Perito</span></div>
+            <h2>Aceita a leva e trabalha no laudo</h2>
+            <p>Aceita ou recusa a leva inteira em até 24h, sem ver a empresa. Limite padrão de 50 casos ativos; o excedente espera vaga.</p>
+          </div>
+          <div class="step-links">
+            <a href="index.html#t23-1">Fila por leva</a>
+            <a href="index.html#t25">Revisar laudo</a>
+            <a href="index.html#t26">Devolver</a>
+          </div>
+        </article>
+
+        <article class="step per" id="s5">
+          <div>
+            <div class="step-head"><span class="num">5</span><span class="role">Perito</span></div>
+            <h2>Libera e registra a assinatura</h2>
+            <p>Liberar o laudo abre vaga para o próximo caso da fila. A assinatura ocorre fora da plataforma e o perito envia o PDF assinado.</p>
+          </div>
+          <div class="step-links">
+            <a href="index.html#t27">Enviar assinado</a>
+            <a href="index.html#t28">Assinado</a>
+          </div>
+        </article>
+
+        <article class="step emp" id="s6">
+          <div>
+            <div class="step-head"><span class="num">6</span><span class="role">Gestão + Empresa</span></div>
+            <h2>Entrega e conferência final</h2>
+            <p>A Gestão registra a entrega e confere. A Empresa baixa o laudo final sem nunca ficar sabendo quem é o perito.</p>
+          </div>
+          <div class="step-links">
+            <a href="index.html#t16">Laudo pronto</a>
+            <a href="index.html#t22-1">Financeiro</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <section class="support" aria-label="Regras transversais">
+    <div class="panel">
+      <h3>Prazos (SLA) e atrasos</h3>
+      <ul>
+        <li><strong>Início do prazo:</strong> o prazo do perito começa quando o caso entra na fila ativa dele (até 50).</li>
+        <li><strong>Visão da empresa:</strong> vê o prazo do pedido (padrão: perito + 24h), nunca o do perito.</li>
+        <li><strong>Atrasados:</strong> caso vencido (<a href="index.html#t15">tela 15</a>) aparece na Gestão e gera aviso por e-mail.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Administrador e Dono</h3>
+      <ul>
+        <li><strong>Admin:</strong> empresas, contratos, peritos (CRM), acessos, preços, prazos, feriados, documentos mínimos e teto diário (R$ 100 / 25%).</li>
+        <li><strong>Dono:</strong> convida e gerencia acessos (<a href="index.html#t31">tela 31</a>).</li>
+        <li><strong>Organização:</strong> painel da matriz (<a href="index.html#t30">tela 30</a>).</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Proteção, LGPD e e-mails</h3>
+      <ul>
+        <li><strong>Anonimato mútuo:</strong> empresa nunca vê o perito; perito nunca vê a empresa.</li>
+        <li><strong>Acesso estrito:</strong> senha + 2FA (<a href="index.html#t01">entrar</a> / <a href="index.html#t04">2FA</a>) e bloqueio por papel no servidor.</li>
+        <li><strong>E-mails seguros:</strong> sem dados pessoais; <a href="index.html#t32">preferências</a> e <a href="index.html#t34">“Não fui eu”</a>.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Tema claro/escuro sincronizado com o index.html (usa "claro" / "escuro" no localStorage)
+  const btn = document.getElementById("btnTema");
+  const root = document.documentElement;
+  const applyTheme = t => {
+    if (t === "escuro" || t === "dark") {
+      root.setAttribute("data-theme", "dark");
+      return "escuro";
+    }
+    if (t === "claro" || t === "light") {
+      root.setAttribute("data-theme", "light");
+      return "claro";
+    }
+    return null;
+  };
+  try {
+    const saved = localStorage.getItem("tema");
+    const normalized = applyTheme(saved);
+    if (normalized && normalized !== saved) localStorage.setItem("tema", normalized);
+  } catch (e) {}
+  btn.onclick = () => {
+    const isDark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "claro" : "escuro";
+    applyTheme(next);
+    try { localStorage.setItem("tema", next); } catch (e) {}
+  };
+
+  // Desenha setas ortogonais precisas a partir das posições reais dos cards
+  function drawWires() {
+    const bp = document.getElementById("blueprint");
+    const svg = document.getElementById("wires");
+    const isPrint = matchMedia("print").matches;
+    if (!isPrint && window.innerWidth <= 920) return;
+
+    // Limpa caminhos e rótulos anteriores (mantém <defs>)
+    svg.querySelectorAll("path.wire, line.wire").forEach(el => el.remove());
+    bp.querySelectorAll(".wire-label").forEach(el => el.remove());
+
+    const base = bp.getBoundingClientRect();
+    const box = id => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return {
+        l: r.left - base.left,
+        r: r.right - base.left,
+        t: r.top - base.top,
+        b: r.bottom - base.top,
+        cx: (r.left + r.right) / 2 - base.left,
+        cy: (r.top + r.bottom) / 2 - base.top
+      };
+    };
+
+    const s = [1, 2, 3, 4, 5, 6].map(i => box("s" + i));
+
+    const addPath = (d, { ret = false } = {}) => {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      p.setAttribute("fill", "none");
+      p.setAttribute("class", "wire");
+      p.setAttribute("stroke", ret ? "var(--ret)" : "var(--muted)");
+      p.setAttribute("stroke-width", ret ? "1.7" : "1.8");
+      if (ret) p.setAttribute("stroke-dasharray", "5 4");
+      p.setAttribute("marker-end", ret ? "url(#arrow-ret)" : "url(#arrow-fwd)");
+      svg.appendChild(p);
+    };
+
+    const addLabel = (text, x, y) => {
+      const span = document.createElement("span");
+      span.className = "wire-label";
+      span.textContent = text;
+      span.style.left = x + "px";
+      span.style.top = y + "px";
+      bp.appendChild(span);
+    };
+
+    // 1. Setas diretas para baixo entre etapas consecutivas
+    for (let i = 0; i < 5; i++) {
+      const a = s[i], b = s[i + 1];
+      addPath(`M ${a.cx} ${a.b + 2} L ${b.cx} ${b.t - 4}`);
+    }
+
+    // Função auxiliar para trilho ortogonal com cantos arredondados
+    const rail = (xStart, yStart, xRail, xEnd, yEnd, radius = 10) => {
+      const dirX = xRail > xStart ? 1 : -1;
+      const dirY = yEnd < yStart ? -1 : 1;
+      const endDirX = xEnd > xRail ? 1 : -1;
+      return [
+        `M ${xStart} ${yStart}`,
+        `L ${xRail - dirX * radius} ${yStart}`,
+        `Q ${xRail} ${yStart} ${xRail} ${yStart + dirY * radius}`,
+        `L ${xRail} ${yEnd - dirY * radius}`,
+        `Q ${xRail} ${yEnd} ${xRail + endDirX * radius} ${yEnd}`,
+        `L ${xEnd} ${yEnd}`
+      ].join(" ");
+    };
+
+    // 2. Voltas à esquerda (para a Empresa)
+    // s2 -> s1: Pendência
+    const railL1 = s[0].l - 70;
+    addPath(rail(s[1].l - 2, s[1].cy, railL1, s[0].l - 4, s[0].cy + 14), { ret: true });
+    addLabel("Pendência", railL1, (s[0].cy + s[1].cy) / 2 + 6);
+
+    // s4 -> s1: Devolução do perito
+    const railL2 = s[0].l - 135;
+    addPath(rail(s[3].l - 2, s[3].cy, railL2, s[0].l - 4, s[0].cy - 14), { ret: true });
+    addLabel("Devolução", railL2, (s[1].cy + s[2].cy) / 2);
+
+    // 3. Voltas à direita (Gestão e Perito)
+    // s4 -> s3: 24h sem resposta ou recusa
+    const railR1 = s[2].r + 75;
+    addPath(rail(s[3].r + 2, s[3].cy - 12, railR1, s[2].r + 4, s[2].cy), { ret: true });
+    addLabel("24h / recusa", railR1, (s[2].cy + s[3].cy) / 2 - 4);
+
+    // s6 -> s4: Entrega incorreta
+    const railR2 = s[3].r + 140;
+    addPath(rail(s[5].r + 2, s[5].cy, railR2, s[3].r + 4, s[3].cy + 14), { ret: true });
+    addLabel("Entrega incorreta", railR2, s[4].cy);
+  }
+
+  addEventListener("load", drawWires);
+  addEventListener("resize", drawWires);
+  matchMedia("print").addEventListener("change", drawWires);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWires);
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Telas Artêmis Ofício</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: lista de telas à esquerda, a tela escolhida grande à direita; no celular, uma caixa de escolha no topo. */
+:root { --fundo:#eee8dc; --folha:#fdfbf7; --tinta:#2e2e2e; --tinta2:#43464b; --apagado:#5f6268; --marinho:#273848; --sobre:#e1d8c6; --linha:#d9cfbb; --ativo:rgb(46 46 46 / .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fundo:#2e2e2e; --folha:#3b3b3b; --tinta:#f3efe6; --tinta2:#e1d8c6; --apagado:#b2bdb5; --marinho:#b2bdb5; --sobre:#2e2e2e; --linha:#55585e; --ativo:rgb(255 255 255 / .09); color-scheme:dark; } }
+:root[data-theme="dark"] { --fundo:#2e2e2e; --folha:#3b3b3b; --tinta:#f3efe6; --tinta2:#e1d8c6; --apagado:#b2bdb5; --marinho:#b2bdb5; --sobre:#2e2e2e; --linha:#55585e; --ativo:rgb(255 255 255 / .09); color-scheme:dark; }
+body { background:var(--fundo); color:var(--tinta); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.pag { display:grid; grid-template-columns:280px minmax(0,1fr); gap:28px; max-width:1500px; margin:0 auto; padding-block:24px 48px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); }
+aside { position:sticky; top:16px; align-self:start; max-height:calc(100vh - 32px); overflow:auto; }
+h1 { font-size:22px; margin:0 0 4px; }
+.lead { margin:0 0 16px; color:var(--tinta2); font-size:14px; }
+h2.g { font-size:13px; text-transform:none; color:var(--apagado); margin:16px 0 6px; font-weight:600; }
+ul { list-style:none; margin:0; padding:0; display:grid; gap:1px; }
+ul a { display:flex; gap:10px; align-items:center; padding:7px 10px; border-radius:6px; color:var(--tinta2); text-decoration:none; font-size:14px; }
+ul a:hover { background:var(--ativo); color:var(--tinta); }
+ul a[aria-current="page"] { background:var(--marinho); color:var(--sobre); font-weight:600; }
+ul .n { min-width:22px; font-variant-numeric:tabular-nums; color:inherit; opacity:.7; }
+a:focus-visible,button:focus-visible,select:focus-visible { outline:2px solid var(--marinho); outline-offset:2px; }
+main { min-width:0; display:grid; gap:14px; align-content:start; }
+.topo { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-end; justify-content:space-between; }
+.topo h2 { font-size:26px; margin:0; }
+.topo p { margin:4px 0 0; color:var(--tinta2); }
+.grupo-nome { font-size:13px; color:var(--apagado); font-weight:600; }
+.botoes { display:flex; gap:8px; flex-wrap:wrap; }
+.seg { display:inline-flex; border:1px solid var(--linha); border-radius:8px; padding:2px; background:var(--folha); }
+.seg button { border:0; background:none; color:var(--tinta2); font:inherit; font-size:14px; padding:7px 14px; border-radius:6px; cursor:pointer; min-height:36px; }
+.seg button[aria-pressed="true"] { background:var(--marinho); color:var(--sobre); font-weight:600; }
+.navs { display:flex; gap:8px; }
+.navs a { border:1px solid var(--linha); background:var(--folha); color:var(--tinta); text-decoration:none; padding:7px 12px; border-radius:8px; font-size:14px; }
+.quadro { background:#e6e0d4; border:1px solid var(--linha); border-radius:10px; padding:16px; display:flex; justify-content:center; overflow:auto; max-height:calc(100vh - 170px); }
+.quadro { align-items:flex-start; }
+.quadro img { display:block; max-width:100%; height:auto; flex:none; align-self:flex-start; box-shadow:0 2px 12px rgb(0 0 0 / .12); }
+.quadro[data-v^="celular"] img { width:360px; }
+.esc { display:none; }
+select { width:100%; font:inherit; padding:10px; border-radius:8px; border:1px solid var(--linha); background:var(--folha); color:var(--tinta); }
+@media (max-width:900px) { .pag { grid-template-columns:minmax(0,1fr); } aside { position:static; max-height:none; } aside ul, aside h2.g { display:none; } .esc { display:block; } .quadro { max-height:none; padding:8px; } }
+</style>
+<div class="pag">
+<aside>
+<h1>Telas do site, visual Ofício</h1>
+<p class="lead">São 35 telas, mais o Financeiro, a fila por leva e as variações, todas com dados fictícios. Escolha uma tela; depois, use os botões para ver no computador ou no celular, no tema claro ou escuro.</p>
+<label class="esc" for="escolha"><span style="display:block;font-size:13px;color:var(--apagado);margin-bottom:4px">Tela</span><select id="escolha"></select></label>
+<h2 class="g">Escritório (empresa)</h2><ul id="lista-empresa"></ul>
+<h2 class="g">Perito</h2><ul id="lista-perito"></ul>
+<h2 class="g">Organização, Dono e links do e-mail</h2><ul id="lista-outros"></ul>
+</aside>
+<main>
+<div class="topo"><div><span class="grupo-nome" id="grupo"></span><h2 id="nome"></h2><p id="desc"></p></div>
+<div class="botoes"><div class="seg" role="group" aria-label="Aparelho"><button type="button" data-a="computador" aria-pressed="true">Computador</button><button type="button" data-a="celular" aria-pressed="false">Celular</button></div>
+<div class="seg" role="group" aria-label="Tema"><button type="button" data-t="claro" aria-pressed="true">Claro</button><button type="button" data-t="escuro" aria-pressed="false">Escuro</button></div>
+<div class="navs"><a href="diagrama.html">← Mapa do fluxo</a><a id="ant" href="#">← Anterior</a><a id="prox" href="#">Próxima →</a></div></div></div>
+<div class="quadro" id="quadro"><img id="img" alt=""></div>
+</main>
+</div>
+<script>
+const L=[
+ [1,"Empresa","Entrar","01-entrar","A tela de login, com o logo grande e o fundo marinho."],
+ [2,"Empresa","Entrar com erro","02-entrar-erro","O que aparece quando o e-mail ou a senha estão errados: um aviso só, no topo."],
+ [3,"Empresa","Configurar o 2FA","03-configurar","O primeiro acesso: ler o QR code no app do celular."],
+ [4,"Empresa","Código do 2FA","04-codigo","Digitar o código de 6 números do app para entrar."],
+ [5,"Empresa","Aceitar o convite","05-convite","Quem recebe um convite escolhe a senha aqui."],
+ [6,"Empresa","Meus pedidos","06-pedidos","A escolhida (6·4): os 4 números, o que precisa de você em cartões com Resolver e o resto na tabela com ícones."],
+ ["6·1","Empresa","Meus pedidos: menu recolhido","06-pedidos-recolhida","A lateral recolhida só com os ícones; o botão no topo abre de novo."],
+ ["6·2","Empresa","Meus pedidos: carregando (skeleton)","06-pedidos-carregando","A forma da tela em cinza enquanto os dados chegam (ADR 0110)."],
+ [7,"Empresa","Novo pedido: 1. Dados","07-novo","Primeiro passo do pedido: os dados do periciado."],
+ [8,"Empresa","Novo pedido: 2. PDF","08-novo-pdf","Segundo passo: o PDF do processo sendo enviado."],
+ ["8·1","Empresa","Novo pedido: 2. PDF, arrastando","08-novo-pdf-arrastando","Só no computador: dois PDFs sendo arrastados, a área cresce. No celular não há arrastar: continua o botão de tocar."],
+ ["8·2","Empresa","Novo pedido: 2. PDF, ver (olho)","08-novo-pdf-ver","O olho mostra só a 1ª página, centralizada; clicar nela abre o PDF inteiro numa aba nova."],
+ ["8·3","Empresa","Novo pedido: 2. PDF, tirar (x)","08-novo-pdf-tirar","O x pede confirmação antes de apagar o arquivo de verdade."],
+ ["8·4","Empresa","Novo pedido: 2. PDF, arquivo tirado","08-novo-pdf-tirado","O arquivo sai da lista na hora, os números se atualizam e aparece o aviso."],
+ ["8·5","Empresa","Novo pedido: 2. PDF, erro ao tirar","08-novo-pdf-erro","A API recusou: o arquivo volta com um aviso curto no cartão e o botão Tentar de novo."],
+ ["8·6","Empresa","Novo pedido: 2. PDF, olho carregando","08-novo-pdf-ver-carregando","Loader no lugar da 1ª página, enquanto ela carrega (ADR 0110)."],
+ [9,"Empresa","Novo pedido: 3. Prévia","09-novo-previa","Terceiro passo: conferir tudo e enviar (sem o valor, que foi para o Financeiro)."],
+ [10,"Empresa","Pedido enviado","10-novo-enviado","Check verde animado, as etapas do que acontece agora e o resumo do que foi enviado."],
+ ["10·1","Empresa","Pedido: enviando","10-novo-enviado-enviando","O selo girando enquanto o pedido é enviado."],
+ ["10·2","Empresa","Pedido: erro ao enviar","10-novo-enviado-erro","X vermelho; o pedido continua como rascunho; Tentar de novo."],
+ [11,"Empresa","Pedido: em conferência","11-pedido-conferencia","O pedido logo depois de enviado."],
+ ["11·1","Empresa","Pedido: carregando (skeleton)","11-pedido-carregando","A forma da página do pedido enquanto os dados chegam (ADR 0110)."],
+ [12,"Empresa","Pedido: precisa de você (pendência)","12-pedido-pendencia","A conferência pediu um documento."],
+ ["12·1","Empresa","Documento enviado (tela padrão de envio)","12-pendencia-enviada","O documento que faltava foi enviado: banner com o caminho, check verde e o resumo."],
+ ["12·2","Empresa","Documento: erro ao enviar","12-pendencia-enviada-erro","X vermelho; o pedido continua em Precisa de você."],
+ [13,"Empresa","Pedido: precisa de você (devolução)","13-pedido-devolucao","O perito devolveu o pedido pedindo um documento."],
+ [14,"Empresa","Pedido: em andamento","14-pedido-andamento","O laudo está sendo feito."],
+ [15,"Empresa","Pedido: atrasado","15-pedido-atrasado","Passou da previsão de entrega."],
+ [16,"Empresa","Pedido: pronto","16-pedido-pronto","O laudo assinado está pronto para baixar."],
+ [17,"Empresa","Pedido: cancelado","17-pedido-cancelado","Um pedido que foi cancelado."],
+ [18,"Empresa","Cancelar o pedido","18-pedido-cancelar","A janela que pede o motivo do cancelamento."],
+ [19,"Empresa","Avisos","19-avisos","Os avisos dos pedidos, não lidos primeiro."],
+ [20,"Empresa","Conta","20-conta","A conta, o tema e os e-mails que a pessoa recebe."],
+ [21,"Empresa","Minha equipe: convites","21-convites","Convidar gestor ou analista e ver os convites."],
+ [22,"Empresa","Minha equipe: registro","22-registro","O que a equipe fez e baixou."],
+ ["22·1","Empresa","Financeiro (nova)","financeiro","Gasto, previsto, valor de cada pedido e a tabela de preços. O valor saiu da prévia do pedido (ADR 0105)."],
+ [23,"Perito","Minha fila","23-fila","Os casos do perito: para fazer e concluídos."],
+ ["23·1","Perito","Minha fila por leva","fila-leva","Aceite da leva inteira, a esteira contra o limite e \"pegar todos\" com observação obrigatória (ADR 0106, aceita: limite 50, aceite em 24 h, vaga ao liberar o laudo)."],
+ [24,"Perito","Caso: aceitar","24-perito-aceitar","Um caso novo esperando o aceite."],
+ [25,"Perito","Caso: revisar e liberar","25-perito-revisao","O perito revisa o laudo ao lado do processo e libera."],
+ [26,"Perito","Caso: devolver","26-perito-devolver","O formulário para devolver o caso à empresa."],
+ ["26·1","Perito","Devolução enviada (tela padrão de envio)","26-devolucao-enviada","O caso foi devolvido à empresa; o prazo fica pausado."],
+ ["26·2","Perito","Devolução: erro ao enviar","26-devolucao-enviada-erro","X vermelho; o caso continua com o perito."],
+ [27,"Perito","Caso: enviar o assinado","27-perito-assinatura","Laudo liberado, falta subir o PDF assinado."],
+ ["27·1","Perito","PDF assinado enviado (tela padrão de envio)","27-assinado-enviado","O laudo assinado subiu; conferência do arquivo, entrega e finalizado."],
+ ["27·2","Perito","PDF assinado: erro ao enviar","27-assinado-enviado-erro","X vermelho; o caso continua esperando a assinatura."],
+ [28,"Perito","Caso: assinado","28-perito-assinado","Tudo pronto, a empresa já pode baixar."],
+ [29,"Perito","Caso: devolvido","29-perito-devolvido","O caso espera a empresa mandar o documento."],
+ [30,"Organização","Painel (Analista)","30-painel","Só números da organização e de cada escritório; sem nomes nem processos (ADR 0099). No site real ainda é \"em breve\"."],
+ [31,"Dono","Convites do Dono","31-dono","Convidar Gestão, Perito, Organização ou Escritório; criar cliente; redefinir o 2FA; revogar."],
+ [32,"Perito","Preferências de e-mail","32-preferencias","Na hora, no resumo das 7h ou desligado; o resumo do dia; segurança sempre chega."],
+ [33,"Links do e-mail","Descadastrar","33-descadastrar","Parar de receber um tipo de aviso pelo link do e-mail."],
+ ["33·1","Links do e-mail","Descadastrar: feito","33-descadastrar-feito","Depois de apertar o botão."],
+ [34,"Links do e-mail","Não fui eu","34-nao-fui-eu","Suspende a conta e encerra as sessões, pelo link do e-mail de novo acesso."],
+ ["34·1","Links do e-mail","Não fui eu: link vencido","34-nao-fui-eu-invalido","O link venceu ou já foi usado; a tela diz para avisar o Dono."],
+ [35,"Links do e-mail","Não quero receber convites","35-nao-quero-convites","Este e-mail deixa de receber convites; a conta, se existir, não muda."],
+].map(([n,grupo,nome,slug,desc])=>({n,grupo,nome,slug,desc}));
+// Muda a cada publicação: obriga o navegador a buscar as fotos novas em vez das guardadas.
+const VERSAO="20261124j";
+const dois=n=>String(n).padStart(2,"0");
+// A chave do endereço aceita as opções "6·1" e "6·2" (vira #t06-1).
+const chave=t=>"t"+dois(t.n).replace("·","-");
+for (const t of L) {
+  const li=document.createElement("li"), a=document.createElement("a");
+  a.href="#"+chave(t); a.dataset.n=t.n; a.innerHTML='<span class="n"></span>'; a.firstChild.textContent=t.n; a.append(t.nome);
+  li.append(a); document.getElementById(t.grupo==="Empresa"?"lista-empresa":t.grupo==="Perito"?"lista-perito":"lista-outros").append(li);
+  const o=document.createElement("option"); o.value=chave(t); o.textContent=t.n+". "+(t.grupo==="Empresa"?"Escritório":t.grupo)+": "+t.nome; document.getElementById("escolha").append(o);
+}
+let ap="computador", tema="claro";
+try { ap=localStorage.getItem("ap")||ap; tema=localStorage.getItem("tema")||tema; } catch(e) {}
+function atual() { return L.find(t=>"#"+chave(t)===location.hash)||L[0]; }
+function mostrar() {
+  const t=atual(), v=ap+"-"+tema;
+  document.getElementById("grupo").textContent=(t.grupo==="Empresa"?"Escritório (empresa)":t.grupo)+" · tela "+t.n+" de "+L.length;
+  document.getElementById("nome").textContent=t.nome; document.getElementById("desc").textContent=t.desc;
+  const img=document.getElementById("img"); img.src="img/"+t.slug+"-"+v+".png?v="+VERSAO; img.alt=t.nome+", "+ap+", tema "+tema;
+  document.getElementById("quadro").dataset.v=v;
+  document.querySelectorAll("aside ul a").forEach(a=>{ if (a.dataset.n===String(t.n)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.getElementById("escolha").value=chave(t);
+  const i=L.indexOf(t); document.getElementById("ant").href="#"+chave(L[(i-1+L.length)%L.length]); document.getElementById("prox").href="#"+chave(L[(i+1)%L.length]);
+  document.querySelectorAll("[data-a]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.a===ap)); document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tema));
+}
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{ap=b.dataset.a; try{localStorage.setItem("ap",ap)}catch(e){} mostrar();});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tema=b.dataset.t; try{localStorage.setItem("tema",tema)}catch(e){} mostrar();});
+document.getElementById("escolha").onchange=e=>{location.hash=e.target.value;};
+addEventListener("hashchange",mostrar); mostrar();
+</script>
+
+</body></html>
